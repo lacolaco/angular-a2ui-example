@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { A2uiRendererService } from '@a2ui/angular';
 import { AgentChat } from './agent-chat';
+import { SUPPORT_CATALOG_ID } from './customer-card';
 import { Desk, Status } from './desk';
 
 const BASIC_CATALOG_ID = 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json';
@@ -163,7 +164,16 @@ export class CannedAgent {
         return send(
           createSurface(surfaceId),
           updateComponents(surfaceId, [
-            ...card(['header', 'slot', 'trial', 'reply', 'submit']),
+            ...card(['customer', 'header', 'slot', 'trial', 'reply', 'submit']),
+            {
+              id: 'customer',
+              '@catalogId': SUPPORT_CATALOG_ID,
+              component: 'CustomerCard',
+              name: '田中 一郎',
+              company: 'サンプルデザイン',
+              plan: 'Trial',
+              seats: 8,
+            },
             ...header('event', 'デモとトライアルの延長'),
             {
               id: 'slot',

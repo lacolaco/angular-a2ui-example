@@ -5,6 +5,7 @@ import { renderMarkdown } from '@a2ui/markdown-it';
 import { appButtonImplementation } from './app-button';
 import { routes } from './app.routes';
 import { CannedAgent } from './canned-agent';
+import { supportCatalog } from './customer-card';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -14,7 +15,7 @@ export const appConfig: ApplicationConfig = {
       const injector = inject(Injector);
       return {
         // BasicCatalog's default component map keys entries by lowercase name ('button').
-        catalogs: [new BasicCatalog({ components: { button: appButtonImplementation } })],
+        catalogs: [new BasicCatalog({ components: { button: appButtonImplementation } }), supportCatalog],
         actionHandler: (action) => void injector.get(CannedAgent).send({ version: '1.0', action }),
       };
     }),
