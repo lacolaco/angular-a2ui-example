@@ -11,6 +11,9 @@
   "private": true,
   "packageManager": "npm@10.9.8",
   "dependencies": {
+    "@a2ui/angular": "^0.18.0",
+    "@a2ui/markdown-it": "^0.2.6",
+    "@a2ui/web_core": "^0.18.0",
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",
