@@ -1,15 +1,10 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { A2uiRendererService } from '@a2ui/angular';
+import type { ActionPayload } from '@a2ui/web_core';
 import { AgentChat } from './agent-chat';
 import { Desk, Status } from './desk';
 
 type Msg = Record<string, unknown>;
-type Action = {
-  name: string;
-  surfaceId: string;
-  userMessage?: string;
-  context: Record<string, unknown>;
-};
 
 const isStatus = (value: unknown): value is Status => value === '返答待ち' || value === '解決済み';
 
@@ -23,7 +18,11 @@ export class GeminiAgent {
       versions: ['1.0'],
     }),
   };
-  readonly thinking = signal<ReadonlySet<string>>(new Set());
+  // Requests in flight per ticket. The staff can send again before the agent answers.
+  private readonly pending = signal<ReadonlyMap<string, number>>(new Map());
+  readonly thinking = computed(
+    () => new Set([...this.pending()].filter(([, count]) => count > 0).map(([id]) => id)),
+  );
 
   async open(ticketId: string) {
     if (this.chat.hasSession(ticketId)) return;
@@ -39,8 +38,7 @@ export class GeminiAgent {
     await this.post(ticketId, { text });
   }
 
-  async send(message: Msg) {
-    const action = message['action'] as Action;
+  async send(action: ActionPayload) {
     const ticketId = action.surfaceId.replace(/-\d+$/, '');
     if (action.userMessage) {
       this.chat.addTurn(ticketId, { by: 'staff', text: action.userMessage });
@@ -53,8 +51,8 @@ export class GeminiAgent {
     await this.post(ticketId, { action });
   }
 
-  private async post(ticketId: string, body: { text: string } | { action: Action }) {
-    this.thinking.update((ids) => new Set(ids).add(ticketId));
+  private async post(ticketId: string, body: { text: string } | { action: ActionPayload }) {
+    this.count(ticketId, 1);
     try {
       const res = await fetch('/api/agent', {
         method: 'POST',
@@ -71,11 +69,13 @@ export class GeminiAgent {
         }
       }
     } finally {
-      this.thinking.update((ids) => {
-        const next = new Set(ids);
-        next.delete(ticketId);
-        return next;
-      });
+      this.count(ticketId, -1);
     }
+  }
+
+  private count(ticketId: string, delta: number) {
+    this.pending.update((counts) =>
+      new Map(counts).set(ticketId, (counts.get(ticketId) ?? 0) + delta),
+    );
   }
 }
