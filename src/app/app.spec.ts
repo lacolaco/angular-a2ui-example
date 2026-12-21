@@ -1,10 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
+import { appConfig } from './app.config';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [...appConfig.providers],
     }).compileComponents();
   });
 
@@ -22,7 +24,7 @@ describe('App', () => {
     expect(items.length).toBe(3);
   });
 
-  it('should append a staff reply and update status when replying', async () => {
+  it('should append a staff reply, update status, and show the AI agent panel', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
@@ -30,6 +32,9 @@ describe('App', () => {
     const firstTicket = el.querySelector('.list li button') as HTMLButtonElement;
     firstTicket.click();
     await fixture.whenStable();
+
+    expect(el.querySelector('aside.agent h2')?.textContent).toContain('AIエージェント');
+    expect(el.querySelector('aside.agent .hint')?.textContent).toContain('まだメッセージはありません。');
 
     const textarea = el.querySelector('.composer textarea') as HTMLTextAreaElement;
     textarea.value = '確認いたします。';
