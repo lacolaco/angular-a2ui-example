@@ -1,6 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 
-export type Turn = { surfaceId: string };
+export type Turn =
+  | { by: 'agent'; surfaceId: string }
+  | { by: 'staff'; text: string };
 
 @Injectable({ providedIn: 'root' })
 export class AgentChat {

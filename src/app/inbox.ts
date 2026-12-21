@@ -52,7 +52,13 @@ import { Desk } from './desk';
         <h2>AIエージェント</h2>
         <ol class="turns">
           @for (turn of chat.turns()[t.id] ?? []; track $index) {
-            <li><a2ui-v09-surface [surfaceId]="turn.surfaceId" /></li>
+            @if (turn.by === 'agent') {
+              <li><a2ui-v09-surface [surfaceId]="turn.surfaceId" /></li>
+            } @else {
+              <li class="mine">
+                <p class="bubble">{{ turn.text }}</p>
+              </li>
+            }
           } @empty {
             <li class="hint">問い合わせを読んでいます…</li>
           }
@@ -203,6 +209,13 @@ import { Desk } from './desk';
     }
     .turns {
       padding: 12px;
+    }
+    .mine {
+      align-self: flex-end;
+    }
+    .mine .bubble {
+      background: #4f46e5;
+      color: white;
     }
     .hint,
     .placeholder {
