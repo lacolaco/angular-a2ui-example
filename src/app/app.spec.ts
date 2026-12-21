@@ -34,7 +34,7 @@ describe('App', () => {
     await fixture.whenStable();
 
     expect(el.querySelector('aside.agent h2')?.textContent).toContain('AIエージェント');
-    expect(el.querySelector('aside.agent .hint')?.textContent).toContain('まだメッセージはありません。');
+    expect(el.querySelector('aside.agent .hint')?.textContent).toContain('問い合わせを読んでいます…');
 
     const textarea = el.querySelector('.composer textarea') as HTMLTextAreaElement;
     textarea.value = '確認いたします。';
