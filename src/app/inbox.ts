@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { SurfaceComponent } from '@a2ui/angular';
 import { AgentChat } from './agent-chat';
-import { MockAgent } from './mock-agent';
 import { Desk } from './desk';
+import { GeminiAgent } from './gemini-agent';
 
 @Component({
   selector: 'app-inbox',
@@ -59,10 +59,21 @@ import { Desk } from './desk';
                 <p class="bubble">{{ turn.text }}</p>
               </li>
             }
-          } @empty {
-            <li class="hint">問い合わせを読んでいます…</li>
+          }
+          @if (agent.thinking().has(t.id)) {
+            <li class="hint">考えています…</li>
           }
         </ol>
+        <form class="composer" (submit)="instruct($event, t.id)">
+          <textarea
+            name="instruction"
+            rows="2"
+            placeholder="エージェントに指示する"
+            [value]="instruction()"
+            (input)="instruction.set($any($event.target).value)"
+          ></textarea>
+          <button type="submit" [disabled]="!instruction().trim()">送信</button>
+        </form>
       </aside>
     } @else {
       <p class="placeholder">問い合わせを選んでください。</p>
@@ -196,7 +207,7 @@ import { Desk } from './desk';
     }
     .agent {
       display: grid;
-      grid-template-rows: auto 1fr;
+      grid-template-rows: auto 1fr auto;
       min-height: 0;
       border-left: 1px solid #e5e7eb;
       background: #fafafa;
@@ -231,13 +242,14 @@ import { Desk } from './desk';
 export class Inbox {
   private readonly desk = inject(Desk);
   protected readonly chat = inject(AgentChat);
-  private readonly agent = inject(MockAgent);
+  protected readonly agent = inject(GeminiAgent);
   protected readonly tickets = this.desk.tickets;
   protected readonly selectedId = signal<string | undefined>(undefined);
   protected readonly ticket = computed(() =>
     this.tickets().find((t) => t.id === this.selectedId()),
   );
   protected readonly draft = signal('');
+  protected readonly instruction = signal('');
 
   open(id: string) {
     this.selectedId.set(id);
@@ -250,5 +262,13 @@ export class Inbox {
     if (!trimmed) return;
     this.desk.reply(id, trimmed);
     this.draft.set('');
+  }
+
+  instruct(event: SubmitEvent, id: string) {
+    event.preventDefault();
+    const trimmed = this.instruction().trim();
+    if (!trimmed) return;
+    void this.agent.instruct(id, trimmed);
+    this.instruction.set('');
   }
 }
