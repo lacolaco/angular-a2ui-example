@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { SurfaceComponent } from '@a2ui/angular';
+import { AgentChat } from './agent-chat';
 import { Desk } from './desk';
 
 @Component({
   selector: 'app-inbox',
+  imports: [SurfaceComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul class="list">
@@ -44,6 +47,16 @@ import { Desk } from './desk';
           <button type="submit" [disabled]="!draft().trim()">返信</button>
         </form>
       </section>
+      <aside class="agent">
+        <h2>AIエージェント</h2>
+        <ol class="turns">
+          @for (turn of chat.turns()[t.id] ?? []; track $index) {
+            <li><a2ui-v09-surface [surfaceId]="turn.surfaceId" /></li>
+          } @empty {
+            <li class="hint">まだメッセージはありません。</li>
+          }
+        </ol>
+      </aside>
     } @else {
       <p class="placeholder">問い合わせを選んでください。</p>
     }
@@ -51,7 +64,7 @@ import { Desk } from './desk';
   styles: `
     :host {
       display: grid;
-      grid-template-columns: 240px minmax(0, 1fr);
+      grid-template-columns: 240px minmax(0, 1fr) 380px;
       height: 100%;
     }
     .list {
@@ -117,7 +130,8 @@ import { Desk } from './desk';
       font-size: 13px;
       color: #6b7280;
     }
-    .thread {
+    .thread,
+    .turns {
       list-style: none;
       margin: 0;
       padding: 16px 20px;
@@ -173,9 +187,28 @@ import { Desk } from './desk';
       background: #c7d2fe;
       cursor: default;
     }
+    .agent {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 0;
+      border-left: 1px solid #e5e7eb;
+      background: #fafafa;
+    }
+    .agent h2 {
+      font-size: 14px;
+      margin: 0;
+      padding: 14px 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .turns {
+      padding: 12px;
+    }
+    .hint,
     .placeholder {
       color: #6b7280;
       font-size: 13px;
+    }
+    .placeholder {
       padding: 20px 24px;
       margin: 0;
     }
@@ -183,6 +216,7 @@ import { Desk } from './desk';
 })
 export class Inbox {
   private readonly desk = inject(Desk);
+  protected readonly chat = inject(AgentChat);
   protected readonly tickets = this.desk.tickets;
   protected readonly selectedId = signal<string | undefined>(undefined);
   protected readonly ticket = computed(() =>
