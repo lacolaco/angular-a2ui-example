@@ -1,3 +1,38 @@
+:root {
+  --a2ui-color-primary: #4f46e5;
+  --a2ui-color-on-primary: #fff;
+  --a2ui-color-surface: #fff;
+  --a2ui-color-on-surface: #1f2937;
+  --a2ui-color-background: #fff;
+  --a2ui-color-on-background: #1f2937;
+  --a2ui-color-border: #e5e7eb;
+  --a2ui-border-radius: 10px;
+  --a2ui-font-size: 14px;
+  --a2ui-font-size-m: 14px;
+  --a2ui-spacing-m: 10px;
+
+  --a2ui-card-background: #fff;
+  --a2ui-card-border: 1px solid #e5e7eb;
+  --a2ui-card-border-radius: 10px;
+  --a2ui-card-box-shadow: none;
+  --a2ui-card-padding: 14px;
+  --a2ui-card-margin: 0;
+
+  --a2ui-button-padding: 8px 14px;
+  --a2ui-button-border-radius: 8px;
+  --a2ui-button-margin: 0;
+
+  --a2ui-textfield-border: 1px solid #d1d5db;
+  --a2ui-textfield-border-radius: 8px;
+  --a2ui-textfield-padding: 8px 10px;
+  --a2ui-textfield-label-font-size: 12px;
+
+  --a2ui-text-caption-color: #6b7280;
+  --a2ui-row-gap: 8px;
+  --a2ui-column-gap: 10px;
+  --a2ui-divider-border: 1px solid #e5e7eb;
+}
+
 body {
   margin: 0;
   background: #fff;
