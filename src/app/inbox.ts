@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { SurfaceComponent } from '@a2ui/angular';
 import { AgentChat } from './agent-chat';
+import { MockAgent } from './mock-agent';
 import { Desk } from './desk';
 
 @Component({
@@ -53,7 +54,7 @@ import { Desk } from './desk';
           @for (turn of chat.turns()[t.id] ?? []; track $index) {
             <li><a2ui-v09-surface [surfaceId]="turn.surfaceId" /></li>
           } @empty {
-            <li class="hint">まだメッセージはありません。</li>
+            <li class="hint">問い合わせを読んでいます…</li>
           }
         </ol>
       </aside>
@@ -217,6 +218,7 @@ import { Desk } from './desk';
 export class Inbox {
   private readonly desk = inject(Desk);
   protected readonly chat = inject(AgentChat);
+  private readonly agent = inject(MockAgent);
   protected readonly tickets = this.desk.tickets;
   protected readonly selectedId = signal<string | undefined>(undefined);
   protected readonly ticket = computed(() =>
@@ -226,6 +228,7 @@ export class Inbox {
 
   open(id: string) {
     this.selectedId.set(id);
+    void this.agent.open(id);
   }
 
   send(event: SubmitEvent, id: string) {
