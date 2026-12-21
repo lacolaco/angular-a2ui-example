@@ -40,7 +40,12 @@ Customer records:
 ${ACCOUNTS}
 ${promptSnippet}`;
 
-type Session = { chat: Chat; process: (text: string) => unknown[]; surfaces: number };
+type Session = {
+  chat: Chat;
+  process: (text: string) => unknown[];
+  surfaces: number;
+  queue: Promise<unknown>;
+};
 const sessions = new Map<string, Session>();
 
 function openSession(ticketId: string, metadata: unknown): Session {
@@ -51,6 +56,7 @@ function openSession(ticketId: string, metadata: unknown): Session {
       config: { systemInstruction: instructions(processor.promptSnippet) },
     }),
     surfaces: 0,
+    queue: Promise.resolve(),
     // Every reply is validated alone, so the model reuses surface IDs across turns.
     // The renderer rejects a second createSurface with the same ID, so number them per ticket.
     process: (text) => {
@@ -59,17 +65,18 @@ function openSession(ticketId: string, metadata: unknown): Session {
         if (!ids.has(id)) ids.set(id, `${ticketId}-${++session.surfaces}`);
         return ids.get(id)!;
       };
-      return processor
+      const messages = processor
         .parseResponse(text)
-        .flatMap((part) => (part.type === 'a2ui' ? part.a2ui : []))
-        .map((message) => {
-          for (const body of Object.values(message)) {
-            if (typeof body === 'object' && body && 'surfaceId' in body) {
-              body.surfaceId = rename(String(body.surfaceId));
-            }
+        .flatMap((part) => (part.type === 'a2ui' ? part.a2ui : []));
+      if (messages.length === 0) throw new Error('the reply has no <a2ui> card');
+      return messages.map((message) => {
+        for (const body of Object.values(message)) {
+          if (typeof body === 'object' && body && 'surfaceId' in body) {
+            body.surfaceId = rename(String(body.surfaceId));
           }
-          return message;
-        });
+        }
+        return message;
+      });
     },
   };
   sessions.set(ticketId, session);
@@ -95,13 +102,16 @@ createServer(async (req, res) => {
     res.writeHead(404).end();
     return;
   }
-  let raw = '';
-  for await (const chunk of req) raw += chunk;
-  const { ticketId, metadata, text, action } = JSON.parse(raw);
   try {
+    let raw = '';
+    for await (const chunk of req) raw += chunk;
+    const { ticketId, metadata, text, action } = JSON.parse(raw);
     const session = sessions.get(ticketId) ?? openSession(ticketId, metadata);
     const message = action ? `The staff pressed a button: ${JSON.stringify(action)}` : text;
-    const messages = await ask(session, message);
+    // One turn at a time per ticket, so a retry stays next to the reply it corrects.
+    const turn = session.queue.then(() => ask(session, message));
+    session.queue = turn.catch(() => {});
+    const messages = await turn;
     res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ messages }));
   } catch (error) {
     console.error(error);

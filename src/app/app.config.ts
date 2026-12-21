@@ -16,7 +16,7 @@ export const appConfig: ApplicationConfig = {
       return {
         // BasicCatalog's default component map keys entries by lowercase name ('button').
         catalogs: [new BasicCatalog({ components: { button: appButtonImplementation } }), supportCatalog],
-        actionHandler: (action) => injector.get(GeminiAgent).send({ version: '1.0', action }),
+        actionHandler: (action) => injector.get(GeminiAgent).send(action),
       };
     }),
     provideMarkdownRenderer(renderMarkdown),
