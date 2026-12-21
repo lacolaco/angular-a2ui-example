@@ -1,6 +1,8 @@
 import { Service, signal } from '@angular/core';
 
-export type Turn = { surfaceId: string };
+export type Turn =
+  | { by: 'agent'; surfaceId: string }
+  | { by: 'staff'; text: string };
 
 @Service()
 export class AgentChat {
