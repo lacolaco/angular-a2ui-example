@@ -20,6 +20,11 @@ const updateComponents = (surfaceId: string, components: ComponentDef[]): Msg =>
   updateComponents: { surfaceId, components },
 });
 
+const updateDataModel = (surfaceId: string, path: string, value: unknown): Msg => ({
+  version: VERSION,
+  updateDataModel: { surfaceId, path, value },
+});
+
 const header = (icon: string, title: string): ComponentDef[] => [
   { id: 'header', component: 'Row', align: 'center', children: ['header_icon', 'header_title'] },
   { id: 'header_icon', component: 'Icon', name: icon },
@@ -71,20 +76,36 @@ export class CannedAgent {
 
     switch (ticketId) {
       case 'billing':
-        return send(
+        send(
           createSurface(surfaceId),
           updateComponents(surfaceId, [
-            ...card(['header', 'charges_title', 'charge1', 'charge2', 'divider', 'ops_title', 'op_refund', 'op_seats']),
+            ...card(['header', 'status', 'charges']),
             ...header('payment', '二重請求と席数の変更'),
-            { id: 'charges_title', component: 'Text', variant: 'caption', text: '12月の請求' },
-            ...row('charge1', 'error', 'in_8823 · 12月1日', '48,000円'),
-            ...row('charge2', 'error', 'in_8824 · 12月1日', '48,000円'),
-            { id: 'divider', component: 'Divider' },
-            { id: 'ops_title', component: 'Text', variant: 'caption', text: '対応案' },
-            ...row('op_refund', 'refresh', '重複分を返金', '48,000円'),
-            ...row('op_seats', 'person', '1月1日からの席数', '20 → 17'),
+            { id: 'status', component: 'Text', text: { '@path': '/status' } },
+            { id: 'charges', component: 'List', children: { componentId: 'charge', path: '/charges' } },
+            { id: 'charge', component: 'Text', text: { '@path': 'label' } },
+          ]),
+          updateDataModel(surfaceId, '/', {
+            status: '請求履歴を確認しています…',
+            charges: [],
+          }),
+        );
+        await wait(1500);
+        send(
+          updateDataModel(surfaceId, '/charges', [
+            { label: 'in_8823 · 12月1日 · 48,000円' },
+            { label: 'in_8824 · 12月1日 · 48,000円' },
           ]),
         );
+        await wait(1500);
+        send(
+          updateDataModel(
+            surfaceId,
+            '/status',
+            '**同じ請求が2件あります。** 重複分の返金と、1月1日からの席数の変更 (20→17) を提案します。',
+          ),
+        );
+        return;
       case 'address':
         return send(
           createSurface(surfaceId),
