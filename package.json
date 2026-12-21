@@ -1,16 +1,19 @@
 {
   "name": "angular-a2ui-example",
   "version": "0.0.0",
+  "type": "module",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "agent": "node server/agent.ts"
   },
   "private": true,
   "packageManager": "npm@10.9.8",
   "dependencies": {
+    "@a2ui/agent": "^0.4.0",
     "@a2ui/angular": "^0.18.0",
     "@a2ui/markdown-it": "^0.2.6",
     "@a2ui/web_core": "^0.18.0",
@@ -20,6 +23,7 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@google/genai": "^1.52.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zod": "^3.25.76"

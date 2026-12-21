@@ -4,8 +4,8 @@ import { BasicCatalog, provideA2UI, provideMarkdownRenderer } from '@a2ui/angula
 import { renderMarkdown } from '@a2ui/markdown-it';
 import { appButtonImplementation } from './app-button';
 import { routes } from './app.routes';
-import { CannedAgent } from './canned-agent';
 import { supportCatalog } from './customer-card';
+import { GeminiAgent } from './gemini-agent';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -16,7 +16,7 @@ export const appConfig: ApplicationConfig = {
       return {
         // BasicCatalog's default component map keys entries by lowercase name ('button').
         catalogs: [new BasicCatalog({ components: { button: appButtonImplementation } }), supportCatalog],
-        actionHandler: (action) => void injector.get(CannedAgent).send({ version: '1.0', action }),
+        actionHandler: (action) => void injector.get(GeminiAgent).send({ version: '1.0', action }),
       };
     }),
     provideMarkdownRenderer(renderMarkdown),
